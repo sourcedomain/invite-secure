@@ -3,88 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5efe3">
+  <meta name="theme-color" content="#f4f4f1">
   <title>The Invitation — A little gathering</title>
   <style>
     :root {
       color-scheme: light;
-      --paper: #fbf8f0;
-      --ink: #263d35;
-      --muted: #718078;
-      --red: #a64b3c;
-      --gold: #c29a5b;
-      --line: #dfd6c5;
-      --green: #435f51;
-      --shadow: 0 22px 65px #354a3c18;
+      --page: #f4f4f1;
+      --paper: #fff;
+      --ink: #232827;
+      --muted: #707773;
+      --line: #dedfda;
+      --soft: #f0f1ed;
+      --accent: #3f4945;
+      --success: #466652;
+      --error: #a3483f;
+      --shadow: 0 18px 50px rgba(35, 40, 39, .08);
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--ink);
-      background: #f3eee4;
-      font-family: Georgia, "Times New Roman", serif;
-    }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--page); font-family: Georgia, "Times New Roman", serif; }
     button, input, textarea, select { font: inherit; }
     .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
-    header { padding: 27px 0 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #dcd3c3; }
-    .wordmark { font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--green); }
-    .wordmark span { color: var(--red); }
+    header { padding: 27px 0 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+    .wordmark { font-size: 15px; letter-spacing: .16em; text-transform: uppercase; }
     .network { display: flex; align-items: center; gap: 8px; color: var(--muted); font: 12px/1.4 Arial, sans-serif; }
-    .dot { width: 8px; height: 8px; display: inline-block; border-radius: 50%; background: #c49a58; }
-    .dot.ready { background: #578469; box-shadow: 0 0 0 3px #57846920; }
+    .dot { width: 8px; height: 8px; display: inline-block; border-radius: 50%; background: #b2b5af; }
+    .dot.ready { background: var(--success); box-shadow: 0 0 0 3px rgba(70, 102, 82, .12); }
     main { padding: 48px 0 70px; }
     .intro { text-align: center; margin: 0 auto 34px; }
-    .eyebrow { color: var(--red); font: 11px/1.5 Arial, sans-serif; letter-spacing: .23em; text-transform: uppercase; }
+    .eyebrow { color: var(--muted); font: 11px/1.5 Arial, sans-serif; letter-spacing: .23em; text-transform: uppercase; }
     h1 { margin: 9px 0 8px; font-size: clamp(35px, 5vw, 55px); font-weight: 400; letter-spacing: -.035em; }
     .intro p { margin: 0; color: var(--muted); font-size: 16px; }
-    .invitation {
-      position: relative; width: min(690px, 100%); margin: 0 auto 56px; padding: 44px 50px 40px;
-      text-align: center; background: var(--paper); border: 1px solid #d7c8aa; outline: 1px solid #d7c8aa; outline-offset: 6px; box-shadow: var(--shadow);
-    }
-    .invitation:before, .invitation:after { content: "✦"; position: absolute; top: 16px; color: var(--gold); font-size: 17px; }
-    .invitation:before { left: 18px; } .invitation:after { right: 18px; }
-    .card-label { color: var(--red); font-size: 12px; font-style: italic; letter-spacing: .1em; }
+    .invitation { position: relative; width: min(690px, 100%); margin: 0 auto 56px; padding: 44px 50px 40px; text-align: center; background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .card-label { color: var(--muted); font-size: 12px; font-style: italic; letter-spacing: .1em; }
     .card-title { margin: 13px 0 8px; font-size: clamp(31px, 4vw, 43px); font-weight: 400; line-height: 1.15; }
     .card-host { color: var(--muted); font-size: 16px; font-style: italic; }
-    .rule { width: 48px; margin: 21px auto; border: 0; border-top: 1px solid var(--gold); }
-    .card-message { max-width: 470px; margin: 0 auto 23px; color: #53645b; font-size: 17px; line-height: 1.65; white-space: pre-wrap; }
-    .event-details { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 24px; color: var(--green); font-size: 15px; }
+    .rule { width: 48px; margin: 21px auto; border: 0; border-top: 1px solid #bfc2bc; }
+    .card-message { max-width: 470px; margin: 0 auto 23px; color: #555d59; font-size: 17px; line-height: 1.65; white-space: pre-wrap; }
+    .event-details { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 24px; color: var(--accent); font-size: 15px; }
     .event-details span { display: inline-flex; gap: 7px; align-items: baseline; }
-    .event-details b { color: var(--red); font-size: 11px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }
-    .empty-note { color: #8d958d; font-style: italic; }
-    .share-box { display: none; max-width: 690px; margin: -30px auto 55px; padding: 16px; background: #e9eee7; border: 1px solid #d4dfd4; }
+    .event-details b { color: var(--muted); font-size: 11px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }
+    .empty-note { color: #929790; font-style: italic; }
+    .share-box { display: none; max-width: 690px; margin: -30px auto 55px; padding: 16px; background: var(--soft); border: 1px solid var(--line); }
     .share-box.visible { display: block; }
-    .share-head { margin: 0 0 9px; color: var(--green); font-size: 15px; }
+    .share-head { margin: 0 0 9px; color: var(--accent); font-size: 15px; }
     .share-row { display: flex; gap: 8px; }
     .share-row input { min-width: 0; flex: 1; }
-    input, textarea, select { width: 100%; padding: 11px 12px; color: var(--ink); background: #fffdf8; border: 1px solid var(--line); border-radius: 2px; }
-    input:focus, textarea:focus, select:focus { outline: 2px solid #c29a5b66; border-color: var(--gold); }
+    input, textarea, select { width: 100%; padding: 11px 12px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 2px; }
+    input:focus, textarea:focus, select:focus { outline: 2px solid rgba(63, 73, 69, .12); border-color: var(--accent); }
     textarea { min-height: 86px; resize: vertical; }
-    .button { border: 0; border-radius: 2px; padding: 11px 17px; color: white; background: var(--green); cursor: pointer; transition: background .15s, transform .15s; }
-    .button:hover { background: #31483b; transform: translateY(-1px); }
-    .button.secondary { color: var(--green); background: transparent; border: 1px solid #aeb9af; }
-    .button.secondary:hover { background: #edf0e9; }
+    .button { border: 0; border-radius: 2px; padding: 11px 17px; color: white; background: var(--accent); cursor: pointer; transition: background .15s, transform .15s; }
+    .button:hover { background: #303735; transform: translateY(-1px); }
     .button:disabled { opacity: .55; cursor: wait; transform: none; }
     .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
-    .panel { padding: 27px 29px 29px; background: #faf7ef; border: 1px solid var(--line); }
+    .panel { padding: 27px 29px 29px; background: var(--paper); border: 1px solid var(--line); }
     .panel-heading { display: flex; align-items: baseline; gap: 12px; margin-bottom: 19px; }
-    .panel-number { color: var(--red); font-style: italic; font-size: 14px; }
+    .panel-number { color: var(--muted); font-style: italic; font-size: 14px; }
     h2 { margin: 0; font-size: 25px; font-weight: 400; }
     .panel p.help { margin: -10px 0 20px; color: var(--muted); font: 13px/1.55 Arial, sans-serif; }
     .field { margin: 0 0 14px; }
-    label { display: block; margin-bottom: 6px; color: #607066; font: 10px/1.4 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+    label { display: block; margin-bottom: 6px; color: #65706b; font: 10px/1.4 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
     .two-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .status { min-height: 19px; margin: 12px 0 0; color: var(--muted); font: 12px/1.5 Arial, sans-serif; }
-    .status.error { color: #a33e32; } .status.success { color: #3e7653; }
+    .status.error { color: var(--error); } .status.success { color: var(--success); }
     .responses { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 15px; }
     .responses h3 { margin: 0 0 10px; font-weight: 400; font-size: 16px; }
     .response-list { list-style: none; padding: 0; margin: 0; font: 13px/1.5 Arial, sans-serif; }
-    .response-list li { padding: 9px 0; border-top: 1px solid #ebe5d9; }
-    .response-list strong { color: var(--green); }
-    .reply-invite { margin: 0 0 15px; padding: 12px; background: #f0ede4; color: #52645a; font-size: 14px; line-height: 1.5; }
-    footer { border-top: 1px solid #dcd3c3; padding: 18px 0 27px; text-align: center; color: #879087; font: 11px/1.5 Arial, sans-serif; }
-    footer span { color: var(--red); }
+    .response-list li { padding: 9px 0; border-top: 1px solid #ebebe7; }
+    .response-list strong { color: var(--accent); }
+    .reply-invite { margin: 0 0 15px; padding: 12px; background: var(--soft); color: #59615d; font-size: 14px; line-height: 1.5; }
+    footer { border-top: 1px solid var(--line); padding: 18px 0 27px; text-align: center; color: #8a908c; font: 11px/1.5 Arial, sans-serif; }
     @media (max-width: 700px) {
       .page { width: min(100% - 28px, 560px); }
       header { padding-top: 19px; }
@@ -101,14 +88,14 @@
 <body>
   <div class="page">
     <header>
-      <div class="wordmark">The <span>Invitation</span></div>
+      <div class="wordmark">The Invitation</div>
       <div class="network" aria-live="polite"><i class="dot" id="network-dot"></i><span id="network-status">Connecting to the peer network…</span></div>
     </header>
     <main>
       <section class="intro" aria-labelledby="page-title">
         <div class="eyebrow">A note, a date, a reason to gather</div>
         <h1 id="page-title">Good things are better together.</h1>
-        <p>Make a little invitation and send it directly, person to person.</p>
+        <p>Make an invitation and send it directly, person to person.</p>
       </section>
 
       <article class="invitation" aria-live="polite">
@@ -133,7 +120,7 @@
       <section class="columns" aria-label="Create or reply to an invitation">
         <section class="panel">
           <div class="panel-heading"><span class="panel-number">I.</span><h2>Draft an invite</h2></div>
-          <p class="help">Set the scene, write a few kind words, and send your invitation directly to your guest.</p>
+          <p class="help">Set the scene and write a few kind words for your guest.</p>
           <form id="invite-form">
             <div class="field"><label for="event-title">Occasion</label><input id="event-title" name="title" placeholder="A summer supper" required maxlength="90"></div>
             <div class="two-fields">
@@ -149,11 +136,11 @@
 
         <section class="panel" id="reply-panel">
           <div class="panel-heading"><span class="panel-number">II.</span><h2>Reply to this invite</h2></div>
-          <p class="help">Received an invitation link? Open it on this device to see the details, then send your RSVP directly to the host.</p>
+          <p class="help">Open a shared invitation link on this device to view the details and reply.</p>
           <div class="reply-invite" id="reply-invite"><em>No invitation open yet. Open a link shared by your host to reply.</em></div>
           <form id="reply-form">
             <div class="field"><label for="guest-name">Your name</label><input id="guest-name" name="guest" placeholder="Your name" required maxlength="60"></div>
-            <div class="field"><label for="rsvp">Your reply</label><select id="rsvp" name="rsvp"><option value="Joyfully accept">Joyfully accept</option><option value="Regretfully decline">Regretfully decline</option><option value="I'd love to, please send details">I'd love to, please send details</option></select></div>
+            <div class="field"><label for="rsvp">Your reply</label><select id="rsvp" name="rsvp"><option value="Joyfully accept">Joyfully accept</option><option value="Regretfully decline">Regretfully decline</option></select></div>
             <div class="field"><label for="reply-note">A note for your host</label><textarea id="reply-note" name="note" placeholder="Looking forward to it!" maxlength="300"></textarea></div>
             <button class="button" id="send-reply" type="submit" disabled>Send my reply</button>
             <p class="status" id="reply-status" aria-live="polite">Open an invitation link to send your reply.</p>
@@ -161,7 +148,7 @@
         </section>
       </section>
     </main>
-    <footer>Made for the moments that bring us together <span>✦</span> Replies travel peer to peer.</footer>
+    <footer>Made for the moments that bring us together · Replies travel peer to peer</footer>
   </div>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -170,8 +157,9 @@
       const $ = (id) => document.getElementById(id);
       const params = new URLSearchParams(location.hash.slice(1));
       const incomingPeerId = params.get('to');
-      let peer;
+      let peer = null;
       let invitation = null;
+      let guestConnection = null;
       let replySent = false;
 
       function setNetwork(text, ready = false) {
@@ -179,7 +167,9 @@
         $('network-dot').classList.toggle('ready', ready);
       }
       function setStatus(id, text, kind = '') {
-        const el = $(id); el.textContent = text; el.className = 'status' + (kind ? ' ' + kind : '');
+        const el = $(id);
+        el.textContent = text;
+        el.className = 'status' + (kind ? ' ' + kind : '');
       }
       function prettyDate(value) {
         if (!value) return 'Date to be announced';
@@ -206,54 +196,87 @@
         if (!window.Peer) {
           setNetwork('Peer network unavailable');
           setStatus('invite-status', 'Could not load the peer connection library. Please check your connection and reload.', 'error');
+          setStatus('reply-status', 'Could not load the peer connection library. Please check your connection and reload.', 'error');
           return;
         }
-        peer = new Peer(undefined, { debug: 0 });
-        peer.on('open', (id) => {
-          setNetwork('Peer network ready', true);
-          if (incomingPeerId && invitation) connectToHost(id);
-        });
+        peer = new Peer({ debug: 0 });
+        peer.on('open', () => setNetwork('Peer network ready', true));
         peer.on('connection', (conn) => {
+          conn.on('open', () => setStatus('host-status', 'Guest connected. Waiting for their reply…', 'success'));
           conn.on('data', (data) => {
             if (data && data.type === 'rsvp' && typeof data.guest === 'string') addResponse(data);
           });
-          conn.on('error', () => setStatus('host-status', 'A guest connection was interrupted. They can open the link and try again.', 'error'));
+          conn.on('close', () => setStatus('host-status', 'The guest connection closed. They can reopen the link and try again.'));
+          conn.on('error', () => setStatus('host-status', 'A guest connection was interrupted. They can reopen the link and try again.', 'error'));
+        });
+        peer.on('disconnected', () => {
+          setNetwork('Peer network disconnected');
+          setStatus('host-status', 'The peer service disconnected. Reconnecting…');
+          peer.reconnect();
         });
         peer.on('error', (err) => {
           setNetwork('Peer connection issue');
-          const detail = err && err.type === 'peer-unavailable' ? 'The host is not online right now. Ask them to reopen their invitation page.' : 'Could not connect to the peer network. Check your connection and try again.';
+          const detail = err && err.type === 'peer-unavailable'
+            ? 'The host is not online right now. Ask them to reopen their invitation page.'
+            : 'Could not connect to the peer network. Check your connection and try again.';
           setStatus('reply-status', detail, 'error');
           setStatus('invite-status', detail, 'error');
         });
       }
-      function connectToHost(ownId) {
+      function connectToHost() {
+        if (guestConnection && guestConnection.open) {
+          sendReply(guestConnection);
+          return;
+        }
         setStatus('reply-status', 'Connecting directly to your host…');
-        const conn = peer.connect(incomingPeerId, { reliable: true, serialization: 'json' });
-        const timeout = setTimeout(() => setStatus('reply-status', 'Still waiting for the host. Make sure they have their invitation page open.', 'error'), 12000);
-        conn.on('open', () => {
+        guestConnection = peer.connect(incomingPeerId, { reliable: true, serialization: 'json' });
+        const timeout = setTimeout(() => {
+          setStatus('reply-status', 'Still waiting for the host. Make sure they have kept their invitation page open.', 'error');
+        }, 12000);
+        guestConnection.on('open', () => {
           clearTimeout(timeout);
-          if (replySent) return;
-          const data = {
-            type: 'rsvp', guest: $('guest-name').value.trim(),
-            answer: $('rsvp').value, note: $('reply-note').value.trim(),
-            sentAt: new Date().toISOString()
-          };
-          conn.send(data);
-          replySent = true;
-          $('send-reply').disabled = true;
-          setStatus('reply-status', 'Your reply has been sent directly to the host. Thank you!', 'success');
-          conn.on('error', () => setStatus('reply-status', 'The reply could not be delivered. Please try again.', 'error'));
+          sendReply(guestConnection);
         });
-        conn.on('error', () => { clearTimeout(timeout); setStatus('reply-status', 'Could not reach the host. Please try again while they are online.', 'error'); });
+        guestConnection.on('close', () => {
+          clearTimeout(timeout);
+          if (!replySent) setStatus('reply-status', 'The connection closed before the reply was delivered. Please try again.', 'error');
+        });
+        guestConnection.on('error', () => {
+          clearTimeout(timeout);
+          setStatus('reply-status', 'Could not reach the host. Please try again while they are online.', 'error');
+        });
+      }
+      function sendReply(conn) {
+        if (replySent) return;
+        const guest = $('guest-name').value.trim();
+        if (!guest) {
+          $('guest-name').focus();
+          return;
+        }
+        conn.send({
+          type: 'rsvp', guest, answer: $('rsvp').value,
+          note: $('reply-note').value.trim(), sentAt: new Date().toISOString()
+        });
+        replySent = true;
+        $('send-reply').disabled = true;
+        setStatus('reply-status', 'Your reply has been sent directly to the host. Thank you!', 'success');
       }
       function addResponse(data) {
         const list = $('response-list');
         if (list.querySelector('.empty-note')) list.innerHTML = '';
         const li = document.createElement('li');
-        const strong = document.createElement('strong'); strong.textContent = data.guest;
-        const answer = document.createElement('span'); answer.textContent = ' — ' + data.answer;
+        const strong = document.createElement('strong');
+        strong.textContent = data.guest;
+        const answer = document.createElement('span');
+        answer.textContent = ' — ' + data.answer;
         li.append(strong, answer);
-        if (data.note) { const note = document.createElement('div'); note.textContent = data.note; note.style.color = '#718078'; note.style.marginTop = '4px'; li.append(note); }
+        if (data.note) {
+          const note = document.createElement('div');
+          note.textContent = data.note;
+          note.style.color = '#707773';
+          note.style.marginTop = '4px';
+          li.append(note);
+        }
         list.prepend(li);
         setStatus('host-status', 'A reply has arrived. It was delivered peer to peer.', 'success');
       }
@@ -261,22 +284,34 @@
       if (incomingPeerId) {
         try {
           const raw = params.get('invite');
-          if (raw) showIncomingInvite(JSON.parse(decodeURIComponent(escape(atob(raw)))));
-          else setStatus('reply-status', 'This invitation link is missing its event details.', 'error');
-        } catch (_) { setStatus('reply-status', 'This invitation link could not be read. Ask the host to send a new one.', 'error'); }
+          if (raw) {
+            const bytes = Uint8Array.from(atob(raw), char => char.charCodeAt(0));
+            showIncomingInvite(JSON.parse(new TextDecoder().decode(bytes)));
+          } else {
+            setStatus('reply-status', 'This invitation link is missing its event details.', 'error');
+          }
+        } catch (_) {
+          setStatus('reply-status', 'This invitation link could not be read. Ask the host to send a new one.', 'error');
+        }
       }
       startPeer();
 
       $('invite-form').addEventListener('submit', (event) => {
         event.preventDefault();
-        if (!peer || !peer.id) { setStatus('invite-status', 'The peer network is still connecting. Please try again in a moment.'); return; }
+        if (!peer || !peer.id) {
+          setStatus('invite-status', 'The peer network is still connecting. Please try again in a moment.');
+          return;
+        }
         const form = new FormData(event.currentTarget);
         const data = {
           title: form.get('title').trim(), host: form.get('host').trim(),
           date: form.get('date'), place: form.get('place').trim(), message: form.get('message').trim()
         };
         renderCard(data);
-        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+        const bytes = new TextEncoder().encode(JSON.stringify(data));
+        let binary = '';
+        for (const byte of bytes) binary += String.fromCharCode(byte);
+        const encoded = btoa(binary);
         const link = `${location.href.split('#')[0]}#to=${encodeURIComponent(peer.id)}&invite=${encodeURIComponent(encoded)}`;
         $('share-link').value = link;
         $('share-box').classList.add('visible');
@@ -290,17 +325,27 @@
           $('copy-link').textContent = 'Copied!';
           setTimeout(() => $('copy-link').textContent = 'Copy invitation link', 1800);
         } catch (_) {
-          $('share-link').focus(); $('share-link').select();
+          $('share-link').focus();
+          $('share-link').select();
           setStatus('host-status', 'Select and copy the invitation link above.');
         }
       });
       $('reply-form').addEventListener('submit', (event) => {
         event.preventDefault();
-        if (!incomingPeerId || !invitation) { setStatus('reply-status', 'Open the invitation link from your host first.', 'error'); return; }
-        if (!peer || !peer.id) { setStatus('reply-status', 'The peer network is still connecting. Please try again in a moment.'); return; }
-        if (!$('guest-name').value.trim()) { $('guest-name').focus(); return; }
+        if (!incomingPeerId || !invitation) {
+          setStatus('reply-status', 'Open the invitation link from your host first.', 'error');
+          return;
+        }
+        if (!peer || !peer.id) {
+          setStatus('reply-status', 'The peer network is still connecting. Please try again in a moment.');
+          return;
+        }
+        if (!$('guest-name').value.trim()) {
+          $('guest-name').focus();
+          return;
+        }
         replySent = false;
-        connectToHost(peer.id);
+        connectToHost();
       });
     })();
   </script>
