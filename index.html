@@ -94,21 +94,16 @@
   </header>
   <main>
    <article class="invitation" aria-live="polite">
-   <h2 class="card-title" id="card-title">You are invited</h2>
-   <hr class="rule">
-   <p class="card-message" id="card-message">Your recieved invite appears here</p>
-   <div class="event-details">
-    <span>
-     <b>Optional</b>
-     <time id="card-date">Date</time>
-    </span>
-    <span>
-     <b>Place</b>
-     <span id="card-place">
-     </span>
-    </span>
-   </div>
-  </article>
+    <h2 class="card-title" id="card-title">You are invited</h2>
+     <p class="card-message" id="card-message">Your recieved invite appears here</p>
+      <div class="event-details">
+       <span>
+        <b>Place</b>
+        <span id="card-place">
+        </span>
+      </span>
+     </div>
+   </article>
   <section class="share-box" id="share-box" aria-live="polite">
    <p class="share-head">To guest</p>
    <div class="share-row">
@@ -137,10 +132,6 @@
       <div class="field">
        <label for="host-name">From</label>
        <input id="host-name" name="host" required maxlength="60">
-      </div>
-      <div class="field">
-       <label for="event-date">Optional &amp; </label>
-       <input id="event-date" name="date" type="datetime-local">
       </div>
      </div>
      <div class="field">
@@ -179,8 +170,8 @@
   </section>
  </main>
 </div>
- <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
- <script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+   <script>
     (() => {
       const $ = (id) => document.getElementById(id);
       const params = new URLSearchParams(location.hash.slice(1));
@@ -199,54 +190,47 @@
         el.textContent = text;
         el.className = 'status' + (kind ? ' ' + kind : '');
       }
-      function prettyDate(value) {
-        if (!value) return 'Date to be announced';
-        const date = new Date(value);
-        if (Number.isNaN(date.getTime())) return value;
-        return new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'short' }).format(date);
-      }
       function renderCard(data) {
-        $('card-title').textContent = data.title || 'An occasion to remember';
-        $('card-host').textContent = data.host ? 'With ' + data.host : 'A gathering from someone dear';
-        $('card-message').textContent = data.message || 'We would be delighted to have you join us.';
-        $('card-date').textContent = prettyDate(data.date);
-        $('card-place').textContent = data.place || 'Somewhere lovely';
+        $('card-title').textContent = data.title || 'Could not deliver title';
+        $('card-host').textContent = data.host ? 'From ' + data.host : 'Could not deliver';
+        $('card-message').textContent = data.message || 'Could not deliver';
+        $('card-place').textContent = data.place || 'Could not deliver place';
       }
       function showIncomingInvite(data) {
         invitation = data;
         renderCard(data);
-        $('reply-invite').textContent = `You are invited to “${data.title}”${data.host ? ' by ' + data.host : ''}. We look forward to your reply.`;
+        $('reply-invite').textContent = `recieved invite to “${data.title}”${data.host ? ' from ' + data.host : ''}`;
         $('send-reply').disabled = false;
-        setStatus('reply-status', 'Your RSVP will be sent directly to the host.', 'success');
-        document.title = 'You are invited — The Invitation';
+        setStatus('reply-status', 'quick response sent', 'success');
+        document.title = 'Invite';
       }
       function startPeer() {
         if (!window.Peer) {
-          setNetwork('Peer network unavailable');
-          setStatus('invite-status', 'Could not load the peer connection library. Please check your connection and reload.', 'error');
-          setStatus('reply-status', 'Could not load the peer connection library. Please check your connection and reload.', 'error');
+          setNetwork('network unavailable');
+          setStatus('invite-status', 'Could not deliver', 'error');
+          setStatus('reply-status', 'Could not deliver', 'error');
           return;
         }
         peer = new Peer({ debug: 0 });
-        peer.on('open', () => setNetwork('Peer network ready', true));
+        peer.on('open', () => setNetwork('network connected', true));
         peer.on('connection', (conn) => {
-          conn.on('open', () => setStatus('host-status', 'Guest connected. Waiting for their reply…', 'success'));
+          conn.on('open', () => setStatus('host-status', 'online', 'success'));
           conn.on('data', (data) => {
             if (data && data.type === 'rsvp' && typeof data.guest === 'string') addResponse(data);
           });
-          conn.on('close', () => setStatus('host-status', 'The guest connection closed. They can reopen the link and try again.'));
-          conn.on('error', () => setStatus('host-status', 'A guest connection was interrupted. They can reopen the link and try again.', 'error'));
+          conn.on('close', () => setStatus('host-status', 'offline'));
+          conn.on('error', () => setStatus('host-status', 'offline', 'error'));
         });
         peer.on('disconnected', () => {
-          setNetwork('Peer network disconnected');
-          setStatus('host-status', 'The peer service disconnected. Reconnecting…');
+          setNetwork('disconnected');
+          setStatus('host-status', 'offline');
           peer.reconnect();
         });
         peer.on('error', (err) => {
-          setNetwork('Peer connection issue');
+          setNetwork('issue');
           const detail = err && err.type === 'peer-unavailable'
-            ? 'The host is not online right now. Ask them to reopen their invitation page.'
-            : 'Could not connect to the peer network. Check your connection and try again.';
+            ? 'offline'
+            : 'offline';
           setStatus('reply-status', detail, 'error');
           setStatus('invite-status', detail, 'error');
         });
@@ -256,10 +240,10 @@
           sendReply(guestConnection);
           return;
         }
-        setStatus('reply-status', 'Connecting directly to your host…');
+        setStatus('reply-status', 'online');
         guestConnection = peer.connect(incomingPeerId, { reliable: true, serialization: 'json' });
         const timeout = setTimeout(() => {
-          setStatus('reply-status', 'Still waiting for the host. Make sure they have kept their invitation page open.', 'error');
+          setStatus('reply-status', 'offline', 'error');
         }, 12000);
         guestConnection.on('open', () => {
           clearTimeout(timeout);
@@ -267,11 +251,11 @@
         });
         guestConnection.on('close', () => {
           clearTimeout(timeout);
-          if (!replySent) setStatus('reply-status', 'The connection closed before the reply was delivered. Please try again.', 'error');
+          if (!replySent) setStatus('reply-status', 'Could not deliver', 'error');
         });
         guestConnection.on('error', () => {
           clearTimeout(timeout);
-          setStatus('reply-status', 'Could not reach the host. Please try again while they are online.', 'error');
+          setStatus('reply-status', 'Could not deliver', 'error');
         });
       }
       function sendReply(conn) {
@@ -287,7 +271,7 @@
         });
         replySent = true;
         $('send-reply').disabled = true;
-        setStatus('reply-status', 'Your reply has been sent directly to the host. Thank you!', 'success');
+        setStatus('reply-status', 'sent', 'success');
       }
       function addResponse(data) {
         const list = $('response-list');
@@ -306,7 +290,7 @@
           li.append(note);
         }
         list.prepend(li);
-        setStatus('host-status', 'A reply has arrived. It was delivered peer to peer.', 'success');
+        setStatus('host-status', 'recieved invite', 'success');
       }
 
       if (incomingPeerId) {
@@ -316,10 +300,10 @@
             const bytes = Uint8Array.from(atob(raw), char => char.charCodeAt(0));
             showIncomingInvite(JSON.parse(new TextDecoder().decode(bytes)));
           } else {
-            setStatus('reply-status', 'This invitation link is missing its event details.', 'error');
+            setStatus('reply-status', 'Could not deliver', 'error');
           }
         } catch (_) {
-          setStatus('reply-status', 'This invitation link could not be read. Ask the host to send a new one.', 'error');
+          setStatus('reply-status', 'Could not deliver', 'error');
         }
       }
       startPeer();
@@ -327,7 +311,7 @@
       $('invite-form').addEventListener('submit', (event) => {
         event.preventDefault();
         if (!peer || !peer.id) {
-          setStatus('invite-status', 'The peer network is still connecting. Please try again in a moment.');
+          setStatus('invite-status', 'offline');
           return;
         }
         const form = new FormData(event.currentTarget);
@@ -343,29 +327,29 @@
         const link = `${location.href.split('#')[0]}#to=${encodeURIComponent(peer.id)}&invite=${encodeURIComponent(encoded)}`;
         $('share-link').value = link;
         $('share-box').classList.add('visible');
-        setStatus('invite-status', 'Your invitation is ready to share. Keep this page open to receive replies.', 'success');
-        $('host-status').textContent = 'Waiting for a guest to reply… Keep this page open to receive their RSVP.';
+        setStatus('invite-status', 'sent', 'success');
+        $('host-status').textContent = 'sent';
         $('share-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
       $('copy-link').addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText($('share-link').value);
-          $('copy-link').textContent = 'Copied!';
-          setTimeout(() => $('copy-link').textContent = 'Copy invitation link', 1800);
+          $('copy-link').textContent = 'sent';
+          setTimeout(() => $('copy-link').textContent = 'Send', 1800);
         } catch (_) {
           $('share-link').focus();
           $('share-link').select();
-          setStatus('host-status', 'Select and copy the invitation link above.');
+          setStatus('host-status', 'unsent');
         }
       });
       $('reply-form').addEventListener('submit', (event) => {
         event.preventDefault();
         if (!incomingPeerId || !invitation) {
-          setStatus('reply-status', 'Open the invitation link from your host first.', 'error');
+          setStatus('reply-status', 'Could not deliver', 'error');
           return;
         }
         if (!peer || !peer.id) {
-          setStatus('reply-status', 'The peer network is still connecting. Please try again in a moment.');
+          setStatus('reply-status', 'offline');
           return;
         }
         if (!$('guest-name').value.trim()) {
@@ -377,5 +361,5 @@
       });
     })();
   </script>
-</body>
+ </body>
 </html>
