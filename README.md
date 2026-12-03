@@ -1,3 +1,3 @@
 # Invite
 
-Stable event-card interaction platform. Guest reply to the host over a secure private route.
+Stable event-card interaction. Guest reply to the host over a secure private route.
