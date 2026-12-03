@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f4f1">
-  <title>The Invitation — A little gathering</title>
+  <title>Invite</title>
   <style>
     :root {
       color-scheme: light;
@@ -86,73 +86,99 @@
   </style>
 </head>
 <body>
-  <div class="page">
-    <header>
-      <div class="wordmark">The Invitation</div>
-      <div class="network" aria-live="polite"><i class="dot" id="network-dot"></i><span id="network-status">Connecting to the peer network…</span></div>
-    </header>
-    <main>
-      <section class="intro" aria-labelledby="page-title">
-        <div class="eyebrow">A note, a date, a reason to gather</div>
-        <h1 id="page-title">Good things are better together.</h1>
-        <p>Make an invitation and send it directly, person to person.</p>
-      </section>
-
-      <article class="invitation" aria-live="polite">
-        <div class="card-label">You are cordially invited</div>
-        <h2 class="card-title" id="card-title">An occasion to remember</h2>
-        <div class="card-host" id="card-host">A gathering from someone dear</div>
-        <hr class="rule">
-        <p class="card-message" id="card-message">Your invitation will appear here once it has been written. Every good gathering starts with a thoughtful note.</p>
-        <div class="event-details">
-          <span><b>When</b><time id="card-date">Date to be announced</time></span>
-          <span><b>Where</b><span id="card-place">Somewhere lovely</span></span>
-        </div>
-      </article>
-
-      <section class="share-box" id="share-box" aria-live="polite">
-        <p class="share-head">Your invitation is ready. Share this private link with your guest:</p>
-        <div class="share-row"><input id="share-link" aria-label="Invitation link" readonly><button class="button" id="copy-link" type="button">Copy invitation link</button></div>
-        <p class="status" id="host-status">Waiting for a guest to reply… Keep this page open to receive their RSVP.</p>
-        <div class="responses"><h3>Replies received</h3><ul class="response-list" id="response-list"><li class="empty-note">No replies yet.</li></ul></div>
-      </section>
-
-      <section class="columns" aria-label="Create or reply to an invitation">
-        <section class="panel">
-          <div class="panel-heading"><span class="panel-number">I.</span><h2>Draft an invite</h2></div>
-          <p class="help">Set the scene and write a few kind words for your guest.</p>
-          <form id="invite-form">
-            <div class="field"><label for="event-title">Occasion</label><input id="event-title" name="title" placeholder="A summer supper" required maxlength="90"></div>
-            <div class="two-fields">
-              <div class="field"><label for="host-name">From</label><input id="host-name" name="host" placeholder="Your name" required maxlength="60"></div>
-              <div class="field"><label for="event-date">Date &amp; time</label><input id="event-date" name="date" type="datetime-local" required></div>
-            </div>
-            <div class="field"><label for="event-place">Place</label><input id="event-place" name="place" placeholder="The garden, 12 Willow Lane" required maxlength="120"></div>
-            <div class="field"><label for="event-note">A personal note</label><textarea id="event-note" name="message" placeholder="I'd love for you to join us…" maxlength="500"></textarea></div>
-            <button class="button" id="create-invite" type="submit">Prepare my invitation</button>
-            <p class="status" id="invite-status" aria-live="polite"></p>
-          </form>
-        </section>
-
-        <section class="panel" id="reply-panel">
-          <div class="panel-heading"><span class="panel-number">II.</span><h2>Reply to this invite</h2></div>
-          <p class="help">Open a shared invitation link on this device to view the details and reply.</p>
-          <div class="reply-invite" id="reply-invite"><em>No invitation open yet. Open a link shared by your host to reply.</em></div>
-          <form id="reply-form">
-            <div class="field"><label for="guest-name">Your name</label><input id="guest-name" name="guest" placeholder="Your name" required maxlength="60"></div>
-            <div class="field"><label for="rsvp">Your reply</label><select id="rsvp" name="rsvp"><option value="Joyfully accept">Joyfully accept</option><option value="Regretfully decline">Regretfully decline</option></select></div>
-            <div class="field"><label for="reply-note">A note for your host</label><textarea id="reply-note" name="note" placeholder="Looking forward to it!" maxlength="300"></textarea></div>
-            <button class="button" id="send-reply" type="submit" disabled>Send my reply</button>
-            <p class="status" id="reply-status" aria-live="polite">Open an invitation link to send your reply.</p>
-          </form>
-        </section>
-      </section>
-    </main>
-    <footer>Made for the moments that bring us together · Replies travel peer to peer</footer>
-  </div>
-
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script>
+  <header>
+   <div class="network" aria-live="polite">
+    <span id="network-status">offline</span>
+   </div>
+  </header>
+  <main>
+   <article class="invitation" aria-live="polite">
+   <h2 class="card-title" id="card-title">You are invited</h2>
+   <hr class="rule">
+   <p class="card-message" id="card-message">Your recieved invite appears here</p>
+   <div class="event-details">
+    <span>
+     <b>Optional</b>
+     <time id="card-date">Date</time>
+    </span>
+    <span>
+     <b>Place</b>
+     <span id="card-place">
+     </span>
+    </span>
+   </div>
+  </article>
+  <section class="share-box" id="share-box" aria-live="polite">
+   <p class="share-head">To guest</p>
+   <div class="share-row">
+    <input id="share-link" aria-label="Invitation link" readonly>
+    <button class="button" id="copy-link" type="button">Copy</button>
+   </div>
+   <p class="status" id="host-status">Guest reply</p>
+   <div class="responses">
+    <h3>Invitebox</h3>
+     <ul class="response-list" id="response-list">
+      <li class="empty-note">none</li>
+     </ul>
+   </div>
+  </section>
+  <section class="columns">
+   <section class="panel">
+    <div class="panel-heading">
+     <h2>Draft an invite</h2>
+    </div>
+    <form id="invite-form">
+     <div class="field">
+      <label for="event-title">Occasion</label>
+      <input id="event-title" name="title" required maxlength="90">
+     </div>
+     <div class="two-fields">
+      <div class="field">
+       <label for="host-name">From</label>
+       <input id="host-name" name="host" required maxlength="60">
+      </div>
+      <div class="field">
+       <label for="event-date">Optional &amp; </label>
+       <input id="event-date" name="date" type="datetime-local">
+      </div>
+     </div>
+     <div class="field">
+      <label for="event-place">Place</label>
+      <input id="event-place" name="place" required maxlength="60">
+     </div>
+     <div class="field">
+      <label for="event-note">A personal note</label>
+      <textarea id="event-note" name="message" maxlength="500"></textarea>
+     </div>
+     <button class="button" id="create-invite" type="submit">Send invite</button>
+     <p class="status" id="invite-status" aria-live="polite">invite sent</p>
+    </form>
+   </section>
+   <section class="panel" id="reply-panel">
+    <form id="reply-form">
+     <div class="field">
+      <label for="guest-name">Guest</label>
+      <input id="guest-name" name="guest" required maxlength="90">
+     </div>
+     <div class="field">
+      <label for="rsvp">Quick reponse</label>
+      <select id="rsvp" name="rsvp">
+       <option value="Recieved">Recieved</option>
+       <option value="Busy">Busy</option>
+      </select>
+     </div>
+     <div class="field">
+      <label for="reply-note">Note</label>
+      <textarea id="reply-note" name="note" maxlength="300"></textarea>
+     </div>
+     <button class="button" id="send-reply" type="submit" disabled>Send</button>
+     <p class="status" id="reply-status" aria-live="polite">Open an invitation link to send your reply.</p>
+    </form>
+   </section>
+  </section>
+ </main>
+ <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+ <script>
     (() => {
       const $ = (id) => document.getElementById(id);
       const params = new URLSearchParams(location.hash.slice(1));
