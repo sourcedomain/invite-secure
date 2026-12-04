@@ -50,6 +50,15 @@
     <header><div class="wordmark">Invite</div><div class="network" id="network-status" aria-live="polite">Starting secure peer network…</div></header>
     <main>
       <section class="intro"><div>PERSONAL INVITATIONS</div><h1>A gathering, made personal.</h1><p>Share an invite and connect directly to reply.</p></section>
+      <section class="panel" aria-labelledby="address-heading" style="max-width:690px;margin:0 auto 24px">
+        <h2 id="address-heading">P2P address</h2>
+        <form id="user-id-form">
+          <div class="field"><label for="user-id">Your user ID</label><input id="user-id" name="userId" autocomplete="username" maxlength="50" pattern="[A-Za-z0-9_-]{3,50}" placeholder="Creating a user ID…" aria-describedby="user-id-help" required></div>
+          <p class="security-note" id="user-id-help">This ID is your direct peer address and is saved in this browser. You can set a custom ID. Peer IDs are not a public directory; to reply, guests still need your private invitation link.</p>
+          <button class="button" id="save-user-id" type="submit">Save user ID</button>
+          <p class="status" id="user-id-status" aria-live="polite"></p>
+        </form>
+      </section>
       <section class="invitation" id="invitation-card" hidden>
         <div>YOU’RE INVITED</div><h2 id="card-title"></h2><div id="card-host"></div><hr>
         <p id="card-message"></p><div class="details"><span id="card-place"></span></div>
@@ -86,6 +95,7 @@
     (() => {
       'use strict';
       const PROTOCOL = 'invite-secure/1';
+      const USER_ID_KEY = 'invite-secure-user-id';
       const $ = id => document.getElementById(id);
       const params = new URLSearchParams(location.hash.slice(1));
       const incomingPeerId = params.get('to');
@@ -93,6 +103,7 @@
       let invitation = null;
       let outgoingInvite = null;
       let replySent = false;
+      let peerGeneration = 0;
 
       const randomToken = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
       const randomChallenge = () => {
@@ -182,34 +193,74 @@
         conn.on('close', () => { clearTimeout(timeout); if (!completed) setStatus('reply-status', 'Connection closed before verification.', 'error'); });
       }
       const secureContext = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      function startPeer(userId) {
+        const generation = ++peerGeneration;
+        if (peer) { peer.destroy(); peer = null; }
+        if (!secureContext || !window.crypto || !crypto.subtle || !window.RTCPeerConnection) return;
+        if (!window.Peer) {
+          $('network-status').textContent = 'Peer network unavailable';
+          setStatus('invite-status', 'Could not load the peer network library.', 'error');
+          return;
+        }
+        const options = { debug: 0, secure: true, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] } };
+        peer = new Peer(userId || undefined, options);
+        peer.on('open', id => {
+          if (generation !== peerGeneration) return;
+          try { localStorage.setItem(USER_ID_KEY, id); } catch (_) { setStatus('user-id-status', 'Peer is ready, but this browser could not save the user ID.', 'error'); }
+          $('user-id').value = id;
+          $('network-status').textContent = 'Secure peer network ready · ' + id;
+          if (userId) setStatus('user-id-status', 'P2P user ID saved and active.', 'success');
+          else setStatus('user-id-status', 'P2P user ID created and saved in this browser.', 'success');
+        });
+        peer.on('connection', acceptIncomingConnection);
+        peer.on('disconnected', () => { if (generation === peerGeneration) $('network-status').textContent = 'Peer network disconnected'; });
+        peer.on('error', error => {
+          if (generation !== peerGeneration) return;
+          $('network-status').textContent = 'Peer network issue';
+          if (userId) setStatus('user-id-status', 'Could not claim this user ID. It may already be in use; choose another.', 'error');
+          else setStatus('invite-status', 'Could not connect to the peer network.', 'error');
+        });
+      }
+      $('user-id-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const id = $('user-id').value.trim();
+        if (!/^[A-Za-z0-9_-]{3,50}$/.test(id)) {
+          setStatus('user-id-status', 'Use 3–50 letters, numbers, hyphens, or underscores.', 'error');
+          return;
+        }
+        try { localStorage.setItem(USER_ID_KEY, id); }
+        catch (_) { setStatus('user-id-status', 'Could not save this ID in browser storage.', 'error'); return; }
+        if (peer && peer.id === id) { setStatus('user-id-status', 'This P2P user ID is already active.', 'success'); return; }
+        setStatus('user-id-status', 'Registering your P2P address…');
+        startPeer(id);
+      });
       if (!secureContext || !window.crypto || !crypto.subtle || !window.RTCPeerConnection) {
         $('network-status').textContent = 'Secure peer connection unavailable';
         setStatus('invite-status', 'Use HTTPS and a browser with WebRTC and Web Crypto support. Invitations are not sent without them.', 'error');
         setStatus('reply-status', 'Use HTTPS and a browser with WebRTC and Web Crypto support.', 'error');
-      } else if (incomingPeerId) {
-        try {
-          const raw = params.get('invite');
-          if (!raw) throw new Error('Missing invite');
-          const binary = atob(raw.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - raw.length % 4) % 4));
-          invitation = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, c => c.charCodeAt(0))));
-          if (typeof invitation.id !== 'string' || typeof invitation.token !== 'string' || invitation.token.length !== 64 || !/^[a-f0-9]{64}$/.test(invitation.token)) throw new Error('Invalid invite');
-          renderInvite(invitation);
-          $('send-reply').disabled = false;
-          setStatus('reply-status', 'Invitation loaded. Your reply is verified directly with the host.');
-        } catch (_) { setStatus('reply-status', 'This invitation link is invalid.', 'error'); }
-      }
-      if (!secureContext || !window.crypto || !crypto.subtle || !window.RTCPeerConnection) {
-        // Fail closed: do not initialize signaling or permit an insecure fallback.
-      } else if (!window.Peer) {
-        $('network-status').textContent = 'Peer network unavailable';
-        setStatus('invite-status', 'Could not load the peer network library.', 'error');
       } else {
-        // STUN may discover a direct route; deliberately omit TURN so payloads cannot be relayed.
-        peer = new Peer({ debug: 0, secure: true, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] } });
-        peer.on('open', () => { $('network-status').textContent = 'Secure peer network ready'; });
-        peer.on('connection', acceptIncomingConnection);
-        peer.on('disconnected', () => { $('network-status').textContent = 'Peer network disconnected'; });
-        peer.on('error', () => { $('network-status').textContent = 'Peer network issue'; });
+        if (incomingPeerId) {
+          try {
+            const raw = params.get('invite');
+            if (!raw) throw new Error('Missing invite');
+            const binary = atob(raw.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - raw.length % 4) % 4));
+            invitation = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, c => c.charCodeAt(0))));
+            if (!invitation || typeof invitation.id !== 'string' || typeof invitation.token !== 'string' || invitation.token.length !== 64 || !/^[a-f0-9]{64}$/.test(invitation.token)) throw new Error('Invalid invite');
+            renderInvite(invitation);
+            $('send-reply').disabled = false;
+            setStatus('reply-status', 'Invitation loaded. Your reply is verified directly with the host.');
+          } catch (_) { setStatus('reply-status', 'This invitation link is invalid.', 'error'); }
+        }
+        if (!window.Peer) {
+          $('network-status').textContent = 'Peer network unavailable';
+          setStatus('invite-status', 'Could not load the peer network library.', 'error');
+        } else {
+          let savedId = '';
+          try { savedId = localStorage.getItem(USER_ID_KEY) || ''; } catch (_) { /* Private browsing may disable storage. */ }
+          if (savedId && !/^[A-Za-z0-9_-]{3,50}$/.test(savedId)) savedId = '';
+          if (savedId) $('user-id').value = savedId;
+          startPeer(savedId);
+        }
       }
       $('invite-form').addEventListener('submit', event => {
         event.preventDefault();
