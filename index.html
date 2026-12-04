@@ -4,56 +4,58 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f4f1">
+  <meta name="referrer" content="no-referrer">
   <title>Invite</title>
   <style>
-    :root { color-scheme: light; --page:#f4f4f1; --paper:#fff; --ink:#232827; --muted:#707773; --line:#dedfda; --soft:#f0f1ed; --accent:#3f4945; --success:#466652; --error:#a3483f; }
+    :root { color-scheme:light; --page:#f4f4f1; --paper:#fff; --ink:#232827; --muted:#707773; --line:#dedfda; --soft:#f0f1ed; --accent:#3f4945; --success:#466652; --error:#a3483f; }
     * { box-sizing:border-box; }
     body { margin:0; min-height:100vh; color:var(--ink); background:var(--page); font-family:Georgia,"Times New Roman",serif; }
     button,input,textarea,select { font:inherit; }
     .page { width:min(960px,calc(100% - 32px)); margin:0 auto; }
-    header { padding:22px 0; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); }
+    header { padding:22px 0; display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:1px solid var(--line); }
     .wordmark { font:12px Arial,sans-serif; letter-spacing:.18em; text-transform:uppercase; }
-    .network { color:var(--muted); font:12px Arial,sans-serif; }
+    .network { color:var(--muted); font:12px/1.5 Arial,sans-serif; text-align:right; }
     main { padding:42px 0 64px; }
     .intro { text-align:center; margin-bottom:30px; }
     .intro h1 { margin:8px 0; font-size:clamp(34px,5vw,52px); font-weight:400; }
     .intro p { color:var(--muted); }
-    .invitation { max-width:690px; margin:0 auto 30px; padding:32px; text-align:center; background:var(--paper); border:1px solid var(--line); }
+    .invitation { max-width:690px; margin:0 auto 24px; padding:32px; text-align:center; background:var(--paper); border:1px solid var(--line); }
     .invitation h2 { font-size:34px; font-weight:400; margin:10px 0; }
     .invitation p { color:var(--muted); line-height:1.55; white-space:pre-wrap; }
     .details { display:flex; justify-content:center; flex-wrap:wrap; gap:12px 24px; }
-    .share-box { display:none; max-width:690px; margin:0 auto 30px; padding:16px; background:var(--soft); border:1px solid var(--line); }
+    .share-box { display:none; max-width:690px; margin:0 auto 24px; padding:16px; background:var(--soft); border:1px solid var(--line); }
     .share-box.visible { display:block; }
     .share-row { display:flex; gap:8px; }
     input,textarea,select { width:100%; padding:11px 12px; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:2px; }
     textarea { min-height:120px; resize:vertical; }
     .button { border:0; border-radius:2px; padding:11px 17px; color:white; background:var(--accent); cursor:pointer; }
     .button:disabled { opacity:.55; cursor:not-allowed; }
-    .columns { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
-    .panel { padding:25px; background:var(--paper); border:1px solid var(--line); }
+    .columns { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start; }
+    .panel { min-width:0; padding:25px; background:var(--paper); border:1px solid var(--line); }
     h2 { margin:0 0 18px; font-size:24px; font-weight:400; }
     .field { margin-bottom:14px; }
     label { display:block; margin-bottom:6px; color:#65706b; font:10px Arial,sans-serif; letter-spacing:.12em; text-transform:uppercase; }
     .status { min-height:18px; color:var(--muted); font:12px/1.5 Arial,sans-serif; }
     .status.error { color:var(--error); } .status.success { color:var(--success); }
+    .security-note { color:var(--muted); font:11px/1.5 Arial,sans-serif; }
     .responses { margin-top:20px; border-top:1px solid var(--line); padding-top:14px; }
     .responses h3 { margin:0 0 10px; font-size:18px; font-weight:400; }
     .response-list { list-style:none; padding:0; margin:0; font:13px/1.5 Arial,sans-serif; }
-    .response-list li { padding:9px 0; border-top:1px solid #ebebe7; }
+    .response-list li { padding:9px 0; border-top:1px solid #ebebe7; overflow-wrap:anywhere; }
     @media(max-width:700px) { .columns{grid-template-columns:1fr}.panel{padding:21px}.share-row{flex-direction:column}.share-row .button{width:100%}.invitation{padding:25px 18px} }
   </style>
 </head>
 <body>
   <div class="page">
-    <header><div class="wordmark">Invite</div><div class="network" id="network-status" aria-live="polite">Starting peer network…</div></header>
+    <header><div class="wordmark">Invite</div><div class="network" id="network-status" aria-live="polite">Starting secure peer network…</div></header>
     <main>
       <section class="intro"><div>PERSONAL INVITATIONS</div><h1>A gathering, made personal.</h1><p>Share an invite and connect directly to reply.</p></section>
       <section class="invitation" id="invitation-card" hidden>
         <div>YOU’RE INVITED</div><h2 id="card-title"></h2><div id="card-host"></div><hr>
-        <p id="card-message"></p><div class="details"><span id="card-date"></span><span id="card-place"></span></div>
+        <p id="card-message"></p><div class="details"><span id="card-place"></span></div>
       </section>
       <section class="share-box" id="share-box"><p>Your private invitation link</p><div class="share-row"><input id="share-link" readonly aria-label="Invitation link"><button class="button" id="copy-link" type="button">Copy link</button></div></section>
-      <section class="columns">
+      <section class="columns" aria-label="Invitation actions">
         <section class="panel">
           <h2>New invite</h2>
           <form id="invite-form">
@@ -62,20 +64,21 @@
             <div class="field"><label for="event-note">Message</label><textarea id="event-note" name="message" maxlength="500" placeholder="Write a personal invitation…"></textarea></div>
             <button class="button" id="create-invite" type="submit">Create invite link</button>
             <p class="status" id="invite-status" aria-live="polite"></p>
-            <div class="responses"><h3>Replies</h3><ul class="response-list" id="response-list"><li id="empty-responses">No replies yet.</li></ul></div>
           </form>
+          <div class="responses"><h3>Replies</h3><ul class="response-list" id="response-list"><li id="empty-responses">No replies yet.</li></ul></div>
         </section>
         <section class="panel">
           <h2>Quick response</h2>
           <form id="reply-form">
             <div class="field"><label for="guest-name">Your name</label><input id="guest-name" name="guest" autocomplete="name" required maxlength="90"></div>
-            <div class="field"><label for="rsvp">Your response</label><select id="rsvp" name="rsvp"><option value="Accepted">Accept</option><option value="Busy">Can’t make it</option></select></div>
-            <div class="field"><label for="reply-note">Message</label><textarea id="reply-note" name="note" maxlength="300" placeholder="Add a note (optional)"></textarea></div>
+            <div class="field"><label for="rsvp">Your response</label><select id="rsvp" name="rsvp"><option value="Received">Received</option><option value="Busy">Busy</option></select></div>
+            <div class="field"><label for="reply-note">Message (optional)</label><textarea id="reply-note" name="note" maxlength="300" placeholder="Add a note…"></textarea></div>
             <button class="button" id="send-reply" type="submit" disabled>Send reply</button>
             <p class="status" id="reply-status" aria-live="polite">Open an invitation link to reply.</p>
           </form>
         </section>
       </section>
+      <p class="security-note">Replies use an authenticated, encrypted WebRTC peer connection. Signaling is used only to establish the connection; TURN relays are disabled, so replies require a direct peer connection. Invitation links are bearer links—share them privately.</p>
     </main>
   </div>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -91,27 +94,23 @@
       let outgoingInvite = null;
       let replySent = false;
 
-      const randomToken = () => {
-        const bytes = crypto.getRandomValues(new Uint8Array(32));
-        return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-      };
+      const randomToken = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
       const randomChallenge = () => {
         const bytes = crypto.getRandomValues(new Uint8Array(32));
         return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       };
       const fromBase64Url = value => {
+        if (typeof value !== 'string' || !/^[A-Za-z0-9_-]+$/.test(value)) throw new Error('Invalid encoded value');
         const base64 = value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - value.length % 4) % 4);
         return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
       };
-      const setStatus = (id, text, kind = '') => {
-        const el = $(id); el.textContent = text; el.className = 'status' + (kind ? ' ' + kind : '');
-      };
+      const toBase64Url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const setStatus = (id, text, kind = '') => { const el = $(id); el.textContent = text; el.className = 'status' + (kind ? ' ' + kind : ''); };
       function renderInvite(data) {
         $('invitation-card').hidden = false;
         $('card-title').textContent = data.title || 'Invitation';
         $('card-host').textContent = data.host ? 'From ' + data.host : '';
         $('card-message').textContent = data.message || '';
-        $('card-date').textContent = data.date ? new Date(data.date).toLocaleString() : '';
         $('card-place').textContent = data.place ? 'At ' + data.place : '';
       }
       async function signChallenge(token, challenge) {
@@ -121,6 +120,16 @@
       async function verifyChallenge(token, challenge, signature) {
         const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(token), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
         return crypto.subtle.verify('HMAC', key, signature, fromBase64Url(challenge));
+      }
+      function addResponse(data) {
+        if (typeof data.guest !== 'string' || typeof data.answer !== 'string' || !['Received', 'Busy'].includes(data.answer)) return;
+        const list = $('response-list');
+        const empty = $('empty-responses'); if (empty) empty.remove();
+        const li = document.createElement('li');
+        const strong = document.createElement('strong'); strong.textContent = data.guest.slice(0, 90);
+        li.append(strong, document.createTextNode(' — ' + data.answer));
+        if (typeof data.note === 'string' && data.note) { const note = document.createElement('div'); note.textContent = data.note.slice(0, 300); li.append(note); }
+        list.prepend(li);
       }
       function acceptIncomingConnection(conn) {
         const meta = conn.metadata || {};
@@ -144,88 +153,80 @@
             } catch (_) { conn.close(); }
             return;
           }
-          if (authenticated && message.type === 'rsvp' && typeof message.guest === 'string') addResponse(message);
+          if (authenticated && message.type === 'rsvp') addResponse(message);
         });
-      }
-      function addResponse(data) {
-        const list = $('response-list');
-        const empty = $('empty-responses'); if (empty) empty.remove();
-        const li = document.createElement('li');
-        const strong = document.createElement('strong'); strong.textContent = data.guest;
-        li.append(strong, document.createTextNode(' — ' + (data.answer || 'Reply received')));
-        if (data.note) { const note = document.createElement('div'); note.textContent = data.note; li.append(note); }
-        list.prepend(li);
       }
       function connectToHost() {
         if (!peer || !peer.id || !incomingPeerId || !invitation) { setStatus('reply-status', 'Network unavailable.', 'error'); return; }
-        if (!window.crypto || !crypto.subtle) { setStatus('reply-status', 'Secure handshake is not supported in this browser.', 'error'); return; }
-        setStatus('reply-status', 'Connecting and verifying invitation…');
+        if (!window.crypto || !crypto.subtle) { setStatus('reply-status', 'Secure cryptography is unavailable in this browser.', 'error'); return; }
+        setStatus('reply-status', 'Connecting directly and verifying invitation…');
         const conn = peer.connect(incomingPeerId, { reliable: true, serialization: 'json', metadata: { protocol: PROTOCOL, inviteId: invitation.id } });
         let completed = false;
-        const timeout = setTimeout(() => { if (!completed) { conn.close(); setStatus('reply-status', 'Connection timed out.', 'error'); } }, 15000);
+        const timeout = setTimeout(() => { if (!completed) { conn.close(); setStatus('reply-status', 'Direct connection timed out. No relay fallback is allowed.', 'error'); } }, 15000);
         conn.on('data', async message => {
           if (!message || typeof message !== 'object') return;
           if (message.type === 'handshake-challenge' && !completed) {
             try {
               if (message.protocol !== PROTOCOL || message.inviteId !== invitation.id || typeof message.challenge !== 'string') throw new Error('Invalid handshake');
               const signature = await signChallenge(invitation.token, message.challenge);
-              const encoded = btoa(String.fromCharCode(...signature)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-              conn.send({ type: 'handshake-proof', protocol: PROTOCOL, inviteId: invitation.id, signature: encoded });
+              conn.send({ type: 'handshake-proof', protocol: PROTOCOL, inviteId: invitation.id, signature: toBase64Url(signature) });
             } catch (_) { conn.close(); setStatus('reply-status', 'Invitation verification failed.', 'error'); }
           } else if (message.type === 'handshake-ready' && message.protocol === PROTOCOL && message.inviteId === invitation.id && !completed) {
             completed = true; clearTimeout(timeout);
-            const guest = $('guest-name').value.trim();
-            conn.send({ type: 'rsvp', guest, answer: $('rsvp').value, note: $('reply-note').value.trim(), sentAt: new Date().toISOString() });
+            conn.send({ type: 'rsvp', guest: $('guest-name').value.trim().slice(0, 90), answer: $('rsvp').value, note: $('reply-note').value.trim().slice(0, 300), sentAt: new Date().toISOString() });
             replySent = true; $('send-reply').disabled = true;
-            setStatus('reply-status', 'Reply sent over a verified peer connection.', 'success');
+            setStatus('reply-status', 'Reply sent over an authenticated, encrypted peer connection.', 'success');
           }
         });
-        conn.on('error', () => { clearTimeout(timeout); if (!completed) setStatus('reply-status', 'Could not connect to the host.', 'error'); });
+        conn.on('error', () => { clearTimeout(timeout); if (!completed) setStatus('reply-status', 'Could not establish a direct peer connection.', 'error'); });
         conn.on('close', () => { clearTimeout(timeout); if (!completed) setStatus('reply-status', 'Connection closed before verification.', 'error'); });
       }
-      if (incomingPeerId) {
+      const secureContext = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!secureContext || !window.crypto || !crypto.subtle || !window.RTCPeerConnection) {
+        $('network-status').textContent = 'Secure peer connection unavailable';
+        setStatus('invite-status', 'Use HTTPS and a browser with WebRTC and Web Crypto support. Invitations are not sent without them.', 'error');
+        setStatus('reply-status', 'Use HTTPS and a browser with WebRTC and Web Crypto support.', 'error');
+      } else if (incomingPeerId) {
         try {
           const raw = params.get('invite');
           if (!raw) throw new Error('Missing invite');
-          const binary = atob(raw.replace(/-/g, '+').replace(/_/g, '/'));
+          const binary = atob(raw.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - raw.length % 4) % 4));
           invitation = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, c => c.charCodeAt(0))));
-          if (typeof invitation.id !== 'string' || typeof invitation.token !== 'string' || invitation.token.length < 32) throw new Error('Invalid invite');
+          if (typeof invitation.id !== 'string' || typeof invitation.token !== 'string' || invitation.token.length !== 64 || !/^[a-f0-9]{64}$/.test(invitation.token)) throw new Error('Invalid invite');
           renderInvite(invitation);
           $('send-reply').disabled = false;
           setStatus('reply-status', 'Invitation loaded. Your reply is verified directly with the host.');
         } catch (_) { setStatus('reply-status', 'This invitation link is invalid.', 'error'); }
       }
-      if (!window.Peer) {
+      if (!secureContext || !window.crypto || !crypto.subtle || !window.RTCPeerConnection) {
+        // Fail closed: do not initialize signaling or permit an insecure fallback.
+      } else if (!window.Peer) {
         $('network-status').textContent = 'Peer network unavailable';
         setStatus('invite-status', 'Could not load the peer network library.', 'error');
       } else {
-        peer = new Peer({ debug: 0 });
-        peer.on('open', () => { $('network-status').textContent = 'Peer network ready'; });
+        // STUN may discover a direct route; deliberately omit TURN so payloads cannot be relayed.
+        peer = new Peer({ debug: 0, secure: true, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] } });
+        peer.on('open', () => { $('network-status').textContent = 'Secure peer network ready'; });
         peer.on('connection', acceptIncomingConnection);
         peer.on('disconnected', () => { $('network-status').textContent = 'Peer network disconnected'; });
         peer.on('error', () => { $('network-status').textContent = 'Peer network issue'; });
       }
       $('invite-form').addEventListener('submit', event => {
         event.preventDefault();
-        if (!peer || !peer.id) { setStatus('invite-status', 'Wait for the peer network to connect.', 'error'); return; }
-        if (!crypto.subtle) { setStatus('invite-status', 'Secure handshake is not supported in this browser.', 'error'); return; }
+        if (!secureContext || !peer || !peer.id) { setStatus('invite-status', 'Wait for the secure peer network to connect.', 'error'); return; }
+        if (!crypto.subtle) { setStatus('invite-status', 'Secure cryptography is unavailable in this browser.', 'error'); return; }
         const form = new FormData(event.currentTarget);
-        outgoingInvite = {
-          id: randomToken(), token: randomToken(), title: 'Invitation',
-          host: String(form.get('host')).trim(), date: '',
-          place: String(form.get('place')).trim(), message: String(form.get('message')).trim()
-        };
+        outgoingInvite = { id: randomToken(), token: randomToken(), title: 'Invitation', host: String(form.get('host')).trim(), place: String(form.get('place')).trim(), message: String(form.get('message')).trim() };
         renderInvite(outgoingInvite);
-        const encoded = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(outgoingInvite))))
-          .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-        const link = `${location.href.split('#')[0]}#to=${encodeURIComponent(peer.id)}&invite=${encodeURIComponent(encoded)}`;
+        const encoded = toBase64Url(new TextEncoder().encode(JSON.stringify(outgoingInvite)));
+        const link = `${location.origin}${location.pathname}#${new URLSearchParams({ to: peer.id, invite: encoded })}`;
         $('share-link').value = link;
         $('share-box').classList.add('visible');
-        setStatus('invite-status', 'Link created. Only someone with this link can complete the invite handshake.', 'success');
+        setStatus('invite-status', 'Private link created. Only someone with the link can authenticate; a direct connection is required.', 'success');
       });
       $('copy-link').addEventListener('click', async () => {
         try { await navigator.clipboard.writeText($('share-link').value); $('copy-link').textContent = 'Copied'; setTimeout(() => $('copy-link').textContent = 'Copy link', 1600); }
-        catch (_) { $('share-link').focus(); $('share-link').select(); setStatus('invite-status', 'Link selected—copy it to share.', ''); }
+        catch (_) { $('share-link').focus(); $('share-link').select(); setStatus('invite-status', 'Link selected—copy it to share privately.', ''); }
       });
       $('reply-form').addEventListener('submit', event => {
         event.preventDefault();
