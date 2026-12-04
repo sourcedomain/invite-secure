@@ -54,20 +54,18 @@
         <h2 id="address-heading">P2P address</h2>
         <form id="user-id-form">
           <div class="field"><label for="user-id">Your user ID</label><input id="user-id" name="userId" autocomplete="username" maxlength="50" pattern="[A-Za-z0-9_-]{3,50}" placeholder="Creating a user ID…" aria-describedby="user-id-help" required></div>
-          <p class="security-note" id="user-id-help">This ID is your direct peer address and is saved in this browser. You can set a custom ID. Peer IDs are not a public directory; to reply, guests still need your private invitation link.</p>
+          <p class="security-note" id="user-id-help">A unique ID is assigned automatically on your first visit and saved in this browser. You can set a custom ID. To reply, guests still need your private invitation link.</p>
           <button class="button" id="save-user-id" type="submit">Save user ID</button>
           <p class="status" id="user-id-status" aria-live="polite"></p>
         </form>
       </section>
-      <section class="invitation" id="invitation-card" hidden>
-        <div>YOU’RE INVITED</div><h2 id="card-title"></h2><div id="card-host"></div><hr>
-        <p id="card-message"></p><div class="details"><span id="card-place"></span></div>
-      </section>
+      <section class="invitation" id="invitation-card" hidden><div>YOU’RE INVITED</div><h2 id="card-title"></h2><div id="card-host"></div><hr><p id="card-message"></p><div class="details"><span id="card-place"></span></div></section>
       <section class="share-box" id="share-box"><p>Your private invitation link</p><div class="share-row"><input id="share-link" readonly aria-label="Invitation link"><button class="button" id="copy-link" type="button">Copy link</button></div></section>
       <section class="columns" aria-label="Invitation actions">
         <section class="panel">
           <h2>New invite</h2>
           <form id="invite-form">
+            <div class="field"><label for="recipient-id">Recipient user ID</label><input id="recipient-id" name="recipientId" autocomplete="off" maxlength="50" pattern="[A-Za-z0-9_-]{3,50}" placeholder="Enter the recipient’s user ID" required></div>
             <div class="field"><label for="host-name">From</label><input id="host-name" name="host" autocomplete="name" required maxlength="90"></div>
             <div class="field"><label for="event-place">Place</label><input id="event-place" name="place" required maxlength="120"></div>
             <div class="field"><label for="event-note">Message</label><textarea id="event-note" name="message" maxlength="500" placeholder="Write a personal invitation…"></textarea></div>
@@ -104,16 +102,11 @@
       let outgoingInvite = null;
       let replySent = false;
       let peerGeneration = 0;
-
       const randomToken = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
-      const randomChallenge = () => {
-        const bytes = crypto.getRandomValues(new Uint8Array(32));
-        return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      };
+      const randomChallenge = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       const fromBase64Url = value => {
         if (typeof value !== 'string' || !/^[A-Za-z0-9_-]+$/.test(value)) throw new Error('Invalid encoded value');
-        const base64 = value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - value.length % 4) % 4);
-        return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+        return Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - value.length % 4) % 4)), c => c.charCodeAt(0));
       };
       const toBase64Url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       const setStatus = (id, text, kind = '') => { const el = $(id); el.textContent = text; el.className = 'status' + (kind ? ' ' + kind : ''); };
@@ -133,7 +126,7 @@
         return crypto.subtle.verify('HMAC', key, signature, fromBase64Url(challenge));
       }
       function addResponse(data) {
-        if (typeof data.guest !== 'string' || typeof data.answer !== 'string' || !['Received', 'Busy'].includes(data.answer)) return;
+        if (typeof data.guest !== 'string' || !['Received', 'Busy'].includes(data.answer)) return;
         const list = $('response-list');
         const empty = $('empty-responses'); if (empty) empty.remove();
         const li = document.createElement('li');
@@ -147,17 +140,13 @@
         if (!outgoingInvite || meta.protocol !== PROTOCOL || meta.inviteId !== outgoingInvite.id) { conn.close(); return; }
         let challenge = null;
         let authenticated = false;
-        conn.on('open', () => {
-          challenge = randomChallenge();
-          conn.send({ type: 'handshake-challenge', protocol: PROTOCOL, inviteId: outgoingInvite.id, challenge });
-        });
+        conn.on('open', () => { challenge = randomChallenge(); conn.send({ type: 'handshake-challenge', protocol: PROTOCOL, inviteId: outgoingInvite.id, challenge }); });
         conn.on('data', async message => {
           if (!message || typeof message !== 'object') return;
           if (!authenticated && message.type === 'handshake-proof') {
             try {
               if (message.protocol !== PROTOCOL || message.inviteId !== outgoingInvite.id || !challenge || typeof message.signature !== 'string') throw new Error('Invalid handshake');
-              const valid = await verifyChallenge(outgoingInvite.token, challenge, fromBase64Url(message.signature));
-              if (!valid) throw new Error('Invalid handshake');
+              if (!await verifyChallenge(outgoingInvite.token, challenge, fromBase64Url(message.signature))) throw new Error('Invalid handshake');
               authenticated = true;
               conn.send({ type: 'handshake-ready', protocol: PROTOCOL, inviteId: outgoingInvite.id });
               setStatus('invite-status', 'Guest connected securely.', 'success');
@@ -169,7 +158,7 @@
       }
       function connectToHost() {
         if (!peer || !peer.id || !incomingPeerId || !invitation) { setStatus('reply-status', 'Network unavailable.', 'error'); return; }
-        if (!window.crypto || !crypto.subtle) { setStatus('reply-status', 'Secure cryptography is unavailable in this browser.', 'error'); return; }
+        if (!crypto.subtle) { setStatus('reply-status', 'Secure cryptography is unavailable in this browser.', 'error'); return; }
         setStatus('reply-status', 'Connecting directly and verifying invitation…');
         const conn = peer.connect(incomingPeerId, { reliable: true, serialization: 'json', metadata: { protocol: PROTOCOL, inviteId: invitation.id } });
         let completed = false;
@@ -179,8 +168,7 @@
           if (message.type === 'handshake-challenge' && !completed) {
             try {
               if (message.protocol !== PROTOCOL || message.inviteId !== invitation.id || typeof message.challenge !== 'string') throw new Error('Invalid handshake');
-              const signature = await signChallenge(invitation.token, message.challenge);
-              conn.send({ type: 'handshake-proof', protocol: PROTOCOL, inviteId: invitation.id, signature: toBase64Url(signature) });
+              conn.send({ type: 'handshake-proof', protocol: PROTOCOL, inviteId: invitation.id, signature: toBase64Url(await signChallenge(invitation.token, message.challenge)) });
             } catch (_) { conn.close(); setStatus('reply-status', 'Invitation verification failed.', 'error'); }
           } else if (message.type === 'handshake-ready' && message.protocol === PROTOCOL && message.inviteId === invitation.id && !completed) {
             completed = true; clearTimeout(timeout);
@@ -192,29 +180,23 @@
         conn.on('error', () => { clearTimeout(timeout); if (!completed) setStatus('reply-status', 'Could not establish a direct peer connection.', 'error'); });
         conn.on('close', () => { clearTimeout(timeout); if (!completed) setStatus('reply-status', 'Connection closed before verification.', 'error'); });
       }
-      const secureContext = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      const secureContext = window.isSecureContext || ['localhost', '127.0.0.1'].includes(location.hostname);
       function startPeer(userId) {
         const generation = ++peerGeneration;
         if (peer) { peer.destroy(); peer = null; }
         if (!secureContext || !window.crypto || !crypto.subtle || !window.RTCPeerConnection) return;
-        if (!window.Peer) {
-          $('network-status').textContent = 'Peer network unavailable';
-          setStatus('invite-status', 'Could not load the peer network library.', 'error');
-          return;
-        }
-        const options = { debug: 0, secure: true, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] } };
-        peer = new Peer(userId || undefined, options);
+        if (!window.Peer) { $('network-status').textContent = 'Peer network unavailable'; setStatus('invite-status', 'Could not load the peer network library.', 'error'); return; }
+        peer = new Peer(userId || undefined, { debug: 0, secure: true, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] } });
         peer.on('open', id => {
           if (generation !== peerGeneration) return;
           try { localStorage.setItem(USER_ID_KEY, id); } catch (_) { setStatus('user-id-status', 'Peer is ready, but this browser could not save the user ID.', 'error'); }
           $('user-id').value = id;
           $('network-status').textContent = 'Secure peer network ready · ' + id;
-          if (userId) setStatus('user-id-status', 'P2P user ID saved and active.', 'success');
-          else setStatus('user-id-status', 'P2P user ID created and saved in this browser.', 'success');
+          setStatus('user-id-status', userId ? 'P2P user ID saved and active.' : 'P2P user ID created and saved in this browser.', 'success');
         });
         peer.on('connection', acceptIncomingConnection);
         peer.on('disconnected', () => { if (generation === peerGeneration) $('network-status').textContent = 'Peer network disconnected'; });
-        peer.on('error', error => {
+        peer.on('error', () => {
           if (generation !== peerGeneration) return;
           $('network-status').textContent = 'Peer network issue';
           if (userId) setStatus('user-id-status', 'Could not claim this user ID. It may already be in use; choose another.', 'error');
@@ -224,12 +206,8 @@
       $('user-id-form').addEventListener('submit', event => {
         event.preventDefault();
         const id = $('user-id').value.trim();
-        if (!/^[A-Za-z0-9_-]{3,50}$/.test(id)) {
-          setStatus('user-id-status', 'Use 3–50 letters, numbers, hyphens, or underscores.', 'error');
-          return;
-        }
-        try { localStorage.setItem(USER_ID_KEY, id); }
-        catch (_) { setStatus('user-id-status', 'Could not save this ID in browser storage.', 'error'); return; }
+        if (!/^[A-Za-z0-9_-]{3,50}$/.test(id)) { setStatus('user-id-status', 'Use 3–50 letters, numbers, hyphens, or underscores.', 'error'); return; }
+        try { localStorage.setItem(USER_ID_KEY, id); } catch (_) { setStatus('user-id-status', 'Could not save this ID in browser storage.', 'error'); return; }
         if (peer && peer.id === id) { setStatus('user-id-status', 'This P2P user ID is already active.', 'success'); return; }
         setStatus('user-id-status', 'Registering your P2P address…');
         startPeer(id);
@@ -245,16 +223,14 @@
             if (!raw) throw new Error('Missing invite');
             const binary = atob(raw.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - raw.length % 4) % 4));
             invitation = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, c => c.charCodeAt(0))));
-            if (!invitation || typeof invitation.id !== 'string' || typeof invitation.token !== 'string' || invitation.token.length !== 64 || !/^[a-f0-9]{64}$/.test(invitation.token)) throw new Error('Invalid invite');
+            if (!invitation || typeof invitation.id !== 'string' || typeof invitation.token !== 'string' || !/^[a-f0-9]{64}$/.test(invitation.token)) throw new Error('Invalid invite');
             renderInvite(invitation);
             $('send-reply').disabled = false;
             setStatus('reply-status', 'Invitation loaded. Your reply is verified directly with the host.');
           } catch (_) { setStatus('reply-status', 'This invitation link is invalid.', 'error'); }
         }
-        if (!window.Peer) {
-          $('network-status').textContent = 'Peer network unavailable';
-          setStatus('invite-status', 'Could not load the peer network library.', 'error');
-        } else {
+        if (!window.Peer) { $('network-status').textContent = 'Peer network unavailable'; setStatus('invite-status', 'Could not load the peer network library.', 'error'); }
+        else {
           let savedId = '';
           try { savedId = localStorage.getItem(USER_ID_KEY) || ''; } catch (_) { /* Private browsing may disable storage. */ }
           if (savedId && !/^[A-Za-z0-9_-]{3,50}$/.test(savedId)) savedId = '';
@@ -264,16 +240,18 @@
       }
       $('invite-form').addEventListener('submit', event => {
         event.preventDefault();
+        const recipientId = $('recipient-id').value.trim();
+        if (!/^[A-Za-z0-9_-]{3,50}$/.test(recipientId)) { setStatus('invite-status', 'Enter a valid recipient user ID (3–50 letters, numbers, hyphens, or underscores).', 'error'); return; }
         if (!secureContext || !peer || !peer.id) { setStatus('invite-status', 'Wait for the secure peer network to connect.', 'error'); return; }
         if (!crypto.subtle) { setStatus('invite-status', 'Secure cryptography is unavailable in this browser.', 'error'); return; }
         const form = new FormData(event.currentTarget);
         outgoingInvite = { id: randomToken(), token: randomToken(), title: 'Invitation', host: String(form.get('host')).trim(), place: String(form.get('place')).trim(), message: String(form.get('message')).trim() };
         renderInvite(outgoingInvite);
         const encoded = toBase64Url(new TextEncoder().encode(JSON.stringify(outgoingInvite)));
-        const link = `${location.origin}${location.pathname}#${new URLSearchParams({ to: peer.id, invite: encoded })}`;
+        const link = `${location.origin}${location.pathname}#${new URLSearchParams({ to: recipientId, invite: encoded })}`;
         $('share-link').value = link;
         $('share-box').classList.add('visible');
-        setStatus('invite-status', 'Private link created. Only someone with the link can authenticate; a direct connection is required.', 'success');
+        setStatus('invite-status', `Private link created for ${recipientId}. Only someone with the link can authenticate; a direct connection is required.`, 'success');
       });
       $('copy-link').addEventListener('click', async () => {
         try { await navigator.clipboard.writeText($('share-link').value); $('copy-link').textContent = 'Copied'; setTimeout(() => $('copy-link').textContent = 'Copy link', 1600); }
